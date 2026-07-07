@@ -1,0 +1,20 @@
+- name: Install for Ubuntu
+  block:
+    - name: Dowloading
+      ansible.builtin.get_url:
+        url: "https://get.k3s.io"
+        dest: "./k3installer.sh"
+        mode: "0755"
+    - name: Install server
+      ansible.builtin.shell:
+        cmd: 'INSTALL_K3S_EXEC="server" ./k3installer.sh'
+      when: k3s_target == 'server'
+      register: k3s_output
+    - name: Install agent
+      ansible.builtin.shell:
+        cmd: 'INSTALL_K3S_EXEC="agent --server https://{{ k3s_server_ip }}:6443" ./k3installer.sh'
+      when: k3s_target == 'agent'
+      register: k3s_output
+    - ansible.builtin.debug:
+        msg: >
+          installation is done: {{ k3s_output }}

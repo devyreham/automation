@@ -1,0 +1,5 @@
+- name: Install Keycloak on Ubuntu
+  hosts: all
+  gather_facts: false
+  roles:
+    - keycloak26

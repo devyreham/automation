@@ -1,0 +1,16 @@
+# simple tempo install
+- name: Main tempo setup
+  hosts: all
+  pre_tasks: 
+    - name: Create data dir      
+      ansible.builtin.file:
+        path: /mnt/disk/tempo
+        state: directory        
+  roles:
+    - role: grafana.grafana.tempo
+      become: true
+      vars:
+        tempo_version:  "latest"
+        tempo_working_path : /mnt/disk/tempo
+        tempo_http_listen_port: "{{ db_port }}"
+        tempo_http_listen_address: "{{ real_host }}"

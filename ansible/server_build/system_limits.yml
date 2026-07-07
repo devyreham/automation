@@ -1,0 +1,28 @@
+# change or remove default OS limits
+- name: Modify linux limits
+  hosts: all
+  become: true
+  tasks:
+    - name: Set timezone to France
+      become: true
+      community.general.timezone:
+        name: Europe/Paris
+    - name: Modify PAM limits
+      community.general.pam_limits:
+        domain: "*"
+        limit_type: "{{ item.type }}"
+        limit_item: "{{ item.name }}"
+        value: 65535
+      loop:
+        - { type: "soft", name: "nproc" }
+        - { type: "hard", name: "nproc" }
+        - { type: "soft", name: "nofile" }
+        - { type: "hard", name: "nofile" }
+    - name: Modify sysctl limits
+      ansible.posix.sysctl:
+        name: "{{ item.name }}"
+        value: "{{ item.value }}"
+      loop:
+        - { name: "fs.file-max", value: 65535 }
+        - { name: "fs.inotify.max_user_watches", value: 524288 }
+        - { name: "vm.max_map_count", value: 262144 }

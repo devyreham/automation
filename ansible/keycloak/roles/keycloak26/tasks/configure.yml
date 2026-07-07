@@ -1,0 +1,47 @@
+- name: Configure and start systemd service
+  become: true
+  block:
+    - name: Systemd configuration
+      ansible.builtin.template:
+        src: "keycloak26.service.j2"
+        dest: "/lib/systemd/system/keycloak26.service"
+        mode: '0644'
+    - name: Start script update
+      ansible.builtin.template:
+        src: "start.sh.j2"
+        dest: "/app/keycloak-{{ kc_version }}/start.sh"
+        mode: '0755'
+        owner: 'ubuntu'
+        group: 'ubuntu'
+    - name: Stop script update
+      ansible.builtin.template:
+        src: "stop.sh.j2"
+        dest: "/app/keycloak-{{ kc_version }}/stop.sh"
+        mode: '0755'
+        owner: 'ubuntu'
+        group: 'ubuntu'
+    - name: Load basic config
+      ansible.builtin.template:
+        src: "keycloak.conf.j2"
+        dest: "/app/keycloak-{{ kc_version }}/conf/keycloak.conf"
+        mode: '0644'
+        owner: 'ubuntu'
+        group: 'ubuntu'
+    - name: Lock folders
+      become: true
+      ansible.builtin.file:
+        path: "/app"
+        state: directory
+        owner: ubuntu
+        group: ubuntu
+        recurse: true
+    - name: Rebuild Quarkus
+      ansible.builtin.shell:
+        cmd: "/app/keycloak-{{ kc_version }}/bin/kc.sh build --db=postgres"
+    - name: Restarting
+      ansible.builtin.systemd:
+        name: "keycloak26.service"
+        daemon_reload: true
+        state: restarted
+        enabled: true
+        masked: false

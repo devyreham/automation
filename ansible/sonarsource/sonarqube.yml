@@ -1,0 +1,5 @@
+- name: Configure and install Sonarqube
+  hosts: all
+  gather_facts: true
+  roles:
+    - sonarqube

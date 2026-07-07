@@ -1,0 +1,27 @@
+# check if postgresql is running
+- name: Postgresql servers play
+  hosts: postgresql
+  gather_facts: true
+  tasks:
+    - name: configure
+      become: true
+      ansible.builtin.lineinfile:
+        path: /etc/postgresql/12/main/pg_hba.conf
+        line: "{{ item }}"
+        create: false
+      loop:
+        - "host    user1          user1          0.0.0.0/0               md5"
+        - "host    db01       userdb01           0.0.0.0/0               md5"
+        - "host    db02      userdb02           0.0.0.0/0               md5"
+    - name: Check if postgresql is running
+      become: true
+      ansible.builtin.systemd:
+        name: postgresql.service
+        state: started
+    - name: Enable port on internal zone
+      become: true
+      ansible.posix.firewalld:
+        zone: internal
+        port: "5432/tcp"
+        state: enabled
+        permanent: true

@@ -1,0 +1,31 @@
+- name: Netbird agent installation role
+  block:
+    - name: Verify curl
+      ansible.builtin.apt:
+        name: curl
+        state: present
+      become: true
+    - name: Install using shell
+      ansible.builtin.shell:
+        cmd: 'curl -fsSL https://pkgs.netbird.io/install.sh | sh'
+    - name: Ensure service is running
+      ansible.builtin.systemd:
+        name: netbird.service
+        state: started
+    - name: Start agent
+      ansible.builtin.shell:
+        cmd: "netbird up --allow-server-ssh --setup-key {{ setup_key }}"
+    - name: Enable Wireguard port for cloud
+      ansible.posix.firewalld:
+        zone: internal
+        port: "51820/udp"
+        state: enabled
+        permanent: true
+      become: true
+    - name: Enable Wireguard port for external
+      ansible.posix.firewalld:
+        zone: public
+        port: "51820/udp"
+        state: enabled
+        permanent: true
+      become: true

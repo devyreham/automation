@@ -1,0 +1,30 @@
+- name: Automatize inbound rules
+  vars:
+    allowed_ports:
+      - 6443/tcp
+      - 10250/tcp
+  block:
+    - name: Disable ufw
+      ansible.builtin.service:
+        name: ufw
+        state: stopped
+        enable: false
+      become: true      
+    - name: Install firewall on Ubuntu
+      ansible.builtin.apt:
+        pkg: firewalld
+        state: present
+      become: true  
+    - name: Enable essential ports on internal zone
+      ansible.posix.firewalld:
+        zone: public
+        port: "{{ item }}"
+        state: enabled
+        permanent: true
+      become: true
+      loop: "{{ allowed_ports }}"
+    - name: Reset firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted
+      become: true

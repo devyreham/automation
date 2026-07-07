@@ -1,0 +1,15 @@
+- name: Verify or install collector
+  ansible.builtin.include_tasks:
+    file: install.yml
+    apply:
+      tags: install
+  tags:
+    - install
+
+- name: Configure collector
+  ansible.builtin.include_tasks:
+    file: configure.yml
+    apply:
+      tags: configure
+  tags:
+    - configure

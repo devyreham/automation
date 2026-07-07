@@ -1,0 +1,8 @@
+servers:
+  hosts:
+    server-01:
+      ansible_host: x.x.x.x
+      ansible_user: ubuntu
+    server-03:
+      ansible_host: x.x.x.x
+      ansible_user: ubuntu

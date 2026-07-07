@@ -1,0 +1,24 @@
+# cleanup temp and log files
+- name: Common crontab jobs
+  hosts: servers
+  gather_facts: false
+  tasks:
+    - name: Clean temporary folder
+      ansible.builtin.cron:
+        name: "clean tmp"
+        minute: "30"
+        hour: "2"
+        weekday: "7"
+        job: "find /tmp -ctime +10 -exec rm -rf {} +"
+    - name: Clean log gz files
+      ansible.builtin.cron:
+        name: "clean log gz"
+        minute: "30"
+        hour: "0"
+        job: "find /home/ubuntu/ -type f -mtime +14 -name '*.log*.gz' -execdir sudo rm -- '{}' \\;"
+    - name: Clean log files
+      ansible.builtin.cron:
+        name: "clean log"
+        minute: "30"
+        hour: "0"
+        job: "find /home/ubuntu/ -type f -mtime +7 -name '*.log' -execdir sudo rm -- '{}' \\;"

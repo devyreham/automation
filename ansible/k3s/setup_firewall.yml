@@ -1,0 +1,5 @@
+- name: Setup firewall for all nodes
+  hosts: all
+  gather_facts: false
+  roles:
+    - role: k3firewall     

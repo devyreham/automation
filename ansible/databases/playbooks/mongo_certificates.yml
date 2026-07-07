@@ -1,0 +1,42 @@
+# mongodb self signed certificates
+- name: Mongodb TLS setup play
+  hosts: mongoservers
+  gather_facts: true
+  become: true
+  tasks:
+    - name: Install cryptography lib
+      ansible.builtin.pip:
+        name: cryptography
+    - name: Create private key
+      community.crypto.openssl_privatekey:
+        path: /etc/ssl/certs/mongodb.key
+        type: "RSA"
+        mode: "0644"
+        owner: "mongodb"
+        group: "mongodb"
+        force: true
+    - name: Generate an OpenSSL CSR
+      community.crypto.openssl_csr:
+        path: "/home/{{ ansible_user }}/mongodb.csr"
+        privatekey_path: /etc/ssl/certs/mongodb.key
+        common_name: "{{ ansible_host }}"
+        force: true
+    - name: Create self signed certificate
+      community.crypto.x509_certificate:
+        path: /etc/ssl/certs/mongodb.crt
+        privatekey_path: /etc/ssl/certs/mongodb.key
+        csr_path: "/home/{{ ansible_user }}/mongodb.csr"
+        provider: selfsigned
+        mode: "0644"
+        owner: "mongodb"
+        group: "mongodb"
+        force: true
+    - name: Contatenate specific into pem file
+      ansible.builtin.shell:
+        cmd: "cat /etc/ssl/certs/mongodb.crt /etc/ssl/certs/mongodb.key > /etc/ssl/certs/mongodb.pem"
+    - name: File permission (why all these steps)
+      ansible.builtin.file:
+        path: "/etc/ssl/certs/mongodb.pem"
+        mode: "0644"
+        owner: "mongodb"
+        group: "mongodb"

@@ -1,0 +1,37 @@
+# install Jenkins CI TODO getting backup from the other server
+- name: Jenkins CI installation
+  hosts: all
+  become: true
+  tasks:
+    - name: Create user
+      ansible.builtin.user:
+        name: "jenkins"
+        state: present
+        create_home: true
+        system: true
+    - name: Instal openjdk17 on ubuntu
+      ansible.builtin.apt:
+        pkg: openjdk-17-jdk-headless
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Install LTS release
+      ansible.builtin.apt:
+        pkg: jenkins
+        state: present
+    - name: Enable port
+      ansible.posix.firewalld:
+        zone: internal
+        port: "8080/tcp"
+        state: enabled
+        permanent: true
+    - name: Move default directory
+      ansible.builtin.copy:
+        src: "/var/lib/jenkins/"
+        dest: "/home/jenkins"
+        remote_src: true
+        owner: "jenkins"
+    - name: Enable the service
+      become: true
+      ansible.builtin.service:
+        name: jenkins
+        enabled: true

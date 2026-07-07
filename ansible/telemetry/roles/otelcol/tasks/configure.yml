@@ -1,0 +1,15 @@
+- name: Otel collector update configuration
+  block:
+    - name: Debug configuration
+      ansible.builtin.template:
+        src: "altconfig.yaml.j2"
+        dest: "/etc/otelcol/config.yaml"
+        mode: "0644"
+      become: true
+    - name: Restarting
+      ansible.builtin.systemd:
+        name: "otelcol"
+        state: restarted
+        enabled: true
+        masked: no
+      become: true

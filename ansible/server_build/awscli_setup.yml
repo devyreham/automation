@@ -1,0 +1,38 @@
+# install aws sdk and prepare credentials file
+- name: Aws CLI initial setup
+  hosts: servers
+  tasks:
+    - name: Dependencies Ubuntu
+      become: true
+      ansible.builtin.apt:
+        pkg: unzip
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Dependencies Centos
+      become: true
+      ansible.builtin.yum:
+        pkg: unzip
+        state: present
+      when: "ansible_facts['os_family'] == 'RedHat'"
+    - name: Create credentials files
+      ansible.builtin.copy:
+        src: "aws/"
+        dest: "/home/{{ ansible_user }}/.aws/"
+        mode: "0600"
+    - name: Download AWS SDK
+      ansible.builtin.get_url:
+        url: "https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip"
+        dest: "/home/{{ ansible_user }}/awscliv2.zip"
+        mode: "0644"
+    - name: Unarchive AWS SDK
+      ansible.builtin.unarchive:
+        src: "/home/{{ ansible_user }}/awscliv2.zip"
+        dest: "/home/{{ ansible_user }}/"
+        remote_src: true
+    - name: Setup AWS
+      become: true
+      ansible.builtin.shell: "aws/install --update"
+    - name: Remove archive
+      ansible.builtin.file:
+        path: "/home/{{ ansible_user }}/awscliv2.zip"
+        state: absent

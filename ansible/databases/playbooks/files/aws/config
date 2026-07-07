@@ -1,0 +1,9 @@
+[default]
+region = sgb
+output = json
+endpoint_url = https://s3.sbg.io.cloud.ovh.net/
+
+[profile amazon]
+region = eu-west-3
+output = json
+

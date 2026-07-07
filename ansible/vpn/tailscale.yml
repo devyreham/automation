@@ -1,0 +1,5 @@
+- name: Install Tailscale agent
+  hosts: all
+  gather_facts: true
+  roles:
+    - tailscale

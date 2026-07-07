@@ -1,0 +1,5 @@
+kc_version: 26.3.3
+kc_envname: prod
+kc_domain: https://auth0.mydomain.com
+kc_dbtype: postgres
+kc_dburl: jdbc:postgresql://213.32.76.204:5432/ssoprod2025?useSSL=false

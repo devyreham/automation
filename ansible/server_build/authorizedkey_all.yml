@@ -1,0 +1,25 @@
+# Distribute public key to all servers
+- name: Authorized key update
+  hosts: servers
+  become: true
+  tasks:
+    - name: Copy ansible public key
+      ansible.builtin.copy:
+        src: ansible2025.pub
+        dest: "/home/{{ansible_user}}/.ssh/ansible2025.pub"
+        mode: "0644"
+        owner: ubuntu
+        group: ubuntu
+    - name: Copy old ansible public key for compatibility
+      ansible.builtin.copy:
+        src: old_ansiblekey.pub
+        dest: "/home/{{ansible_user}}/.ssh/ansible-key.pub"
+        mode: "0644"
+        owner: ubuntu
+        group: ubuntu
+    - name: Reset and write auth file
+      ansible.builtin.shell:
+        cmd: "cat /home/{{ansible_user}}/.ssh/ansible2025.pub > /home/{{ansible_user}}/.ssh/authorized_keys"
+    - name: Write old ansible in auth file
+      ansible.builtin.shell:
+        cmd: "cat /home/{{ansible_user}}/.ssh/ansible-key.pub >> /home/{{ansible_user}}/.ssh/authorized_keys"

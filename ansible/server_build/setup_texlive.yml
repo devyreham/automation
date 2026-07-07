@@ -1,0 +1,46 @@
+# help bootstrap texlive still some manual tasks
+- name: Install texlive
+  hosts: servers
+  gather_facts: true
+  tasks:
+    - name: Create directory structure
+      become: true
+      ansible.builtin.file:
+        path: "/app/"
+        state: directory
+        owner: restricted
+        group: restricted
+        mode: "0775"
+    - name: Copy installation profile
+      become: true
+      ansible.builtin.copy:
+        src: "texlive.profile"
+        dest: "/app/texlive.profile"
+        owner: restricted
+        group: restricted
+        mode: "0644"
+    - name: Download linux installer
+      become: true
+      ansible.builtin.get_url:
+        url: "https://ftp.tu-chemnitz.de/pub/tug/historic/systems/texlive/2021/tlnet-final/install-tl-unx.tar.gz"
+        dest: "/app/install-tl-unx.tar.gz"
+        mode: "0644"
+    - name: Unarchive Texlive
+      become: true
+      ansible.builtin.unarchive:
+        src: "/app/install-tl-unx.tar.gz"
+        dest: "/app/"
+        remote_src: true
+        list_files: true
+      register: tarcontent
+    - name: Lock folders
+      become: true
+      ansible.builtin.file:
+        path: "/app"
+        state: directory
+        owner: restricted
+        group: restricted
+        recurse: true
+#    - name: Run this command manually on the server because it takes a long time
+#      ansible.builtin.shell:
+#        cmd: "cd /app/install-tl-20220322 && sudo -u restricted perl install-tl --profile /app/texlive.profile -repository https://ftp.tu-chemnitz.de/pub/tug/historic/systems/texlive/2021/tlnet-final/  &"

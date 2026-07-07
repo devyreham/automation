@@ -1,0 +1,25 @@
+- name: Remove old server from firewall local rules
+  hosts: all
+  become: true
+  vars:
+    allips:
+      - 149.202.191.209
+  tasks:
+    - name: Remove single source
+      ansible.posix.firewalld:
+        zone: internal
+        source: "{{ item }}/32"
+        state: disabled
+        permanent: true
+      loop: "{{ allips }}"
+    - name: Remove single source
+      ansible.posix.firewalld:
+        zone: internal
+        source: "{{ item }}"
+        state: disabled
+        permanent: true
+      loop: "{{ allips }}"
+    - name: Restart firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted

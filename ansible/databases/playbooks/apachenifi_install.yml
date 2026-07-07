@@ -1,0 +1,45 @@
+- name: Install Apache Nifi
+  hosts: nifiservers
+  gather_facts: true
+  become: true
+  vars:
+    nifi_version: 1.22.0
+  tasks:
+    - name: Install directory structure
+      ansible.builtin.file:
+        path: "/opt/apache"
+        state: directory
+        mode: "0775"
+        owner: ubuntu
+    - name: Download latest version
+      ansible.builtin.get_url:
+        url: "https://dlcdn.apache.org/nifi/{{ nifi_version }}/nifi-{{ nifi_version }}-bin.zip"
+        dest: "/home/{{ ansible_user }}/nifi-{{ nifi_version }}-bin.zip"
+        mode: "0644"
+    - name: Unarchive Zip file
+      ansible.builtin.unarchive:
+        src: "/home/{{ ansible_user }}/nifi-{{ nifi_version }}-bin.zip"
+        dest: "/opt/apache/"
+        remote_src: true
+        owner: ubuntu
+    - name: Install as a service
+      ansible.builtin.shell:
+        cmd: "cd /opt/apache/nifi-1.22.0 && ./bin/nifi.sh install"
+    - name: Start service
+      ansible.builtin.systemd:
+        name: nifi.service
+        state: started
+    - name: Configure port and firewall
+      ansible.posix.firewalld:
+        zone: internal
+        port: "8443/tcp"
+        state: enabled
+        permanent: true
+    - name: Restart firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted
+    - name: Remove archive
+      ansible.builtin.file:
+        path: "/home/{{ ansible_user }}/nifi-{{ nifi_version }}-bin.zip"
+        state: absent

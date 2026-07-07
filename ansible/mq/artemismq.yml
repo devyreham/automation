@@ -1,0 +1,5 @@
+- name: Install ArtemisMQ on Ubuntu
+  hosts: servers
+  gather_facts: false
+  roles:
+    - artemismq

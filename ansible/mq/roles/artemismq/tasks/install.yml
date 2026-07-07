@@ -1,0 +1,56 @@
+- name: Install ArtemisMQ assuming Ubuntu 20 LTS
+  block:
+    - name: Create directory structure
+      become: true
+      ansible.builtin.file:
+        path: "/opt"
+        state: directory
+        mode: "0755"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+    - name: Dowloading
+      become: true
+      ansible.builtin.get_url:
+        url: "https://dlcdn.apache.org/activemq/activemq-artemis/{{ artemismq_version }}/apache-artemis-{{ artemismq_version }}-bin.tar.gz"
+        dest: "/opt/apache-artemis-{{ artemismq_version }}-bin.tar.gz"
+        mode: "0644"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+    - name: Create user
+      become: true
+      ansible.builtin.user:
+        name: "artemismq"
+        state: present
+        create_home: false
+        system: true
+    - name: Unarchive distribution
+      become: true
+      ansible.builtin.unarchive:
+        src: "/opt/apache-artemis-{{ artemismq_version }}-bin.tar.gz"
+        dest: "{{ artemismq_home }}"
+        remote_src: true
+        owner: "artemismq"
+        group: "artemismq"
+    - name: Create borker
+      become: true
+      block:
+        - ansible.builtin.debug:
+            msg: 'Creating broker in {{ artemismq_data }}'
+        - ansible.builtin.shell:
+            cmd: |
+              cd {{ artemismq_data }}
+              /opt/apache-artemis-{{ artemismq_version }}/bin/artemis create --user=artemis --password=artemis \
+              --allow-anonymous {{ artemismq_broker }}
+          register: output
+        - ansible.builtin.debug:
+            msg: >
+              installation is done: {{ output }}
+    - name: Change ownership to process
+      become: true
+      ansible.builtin.file:
+        path: '{{ artemismq_data }}/{{ artemismq_broker }}'
+        state: directory
+        mode: "0755"
+        recurse: true
+        owner: 'artemismq'
+        group: 'artemismq'

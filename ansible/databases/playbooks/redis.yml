@@ -1,0 +1,31 @@
+# check if redis is running
+- name: Redis servers play
+  hosts: servers
+  gather_facts: true
+  tasks:
+    - name: Install server and CLI
+      become: true
+      ansible.builtin.apt:
+        pkg: redis-server
+        state: present
+    - name: Restore configuration
+      become: true
+      ansible.builtin.template:
+        src: redis.conf.j2
+        dest: /etc/redis/redis.conf
+        mode: '0644'
+        owner: redis
+        group: redis
+    - name: Check if redis is running
+      become: true
+      ansible.builtin.systemd:
+        name: redis.service
+        state: started
+    - name: Enable port on internal zone
+      become: true
+      ansible.posix.firewalld:
+        zone: internal
+        port: "6379/tcp"
+        state: enabled
+        permanent: true
+

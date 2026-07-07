@@ -1,0 +1,21 @@
+[Unit]
+Description=Keycloak identity provider
+Requires=network.target
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/bin/bash /app/keycloak-{{ kc_version }}/start.sh
+ExecStop=/bin/bash /app/keycloak-{{ kc_version }}/stop.sh
+PIDFile=/app/keycloak-{{ kc_version }}/pid.file
+TimeoutStopSec=10s
+
+User=ubuntu
+Group=ubuntu
+
+WorkingDirectory=/app/keycloak-{{ kc_version }}
+Environment=JAVA_OPTS_APPEND="-javaagent:/opt/opentelemetry-javaagent.jar -Dotel.traces.exporter=otlp -Dotel.metrics.exporter=otlp -Dotel.service.name={{ kc_envname }}-keycloak-26"
+
+
+[Install]
+WantedBy=multi-user.target

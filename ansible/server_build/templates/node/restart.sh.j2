@@ -1,0 +1,14 @@
+#!/bin/bash
+
+PID=./pid.file
+if [ -f "$PID" ]; then
+    kill $(cat ./pid.file) || true
+fi
+
+cd {{ appname }}/v2 || exit
+
+npm install
+
+export NODE_ENV='{{ envname }}'
+
+nohup node main.js > ../../log.txt 2>&1 & echo $! > ../../pid.file

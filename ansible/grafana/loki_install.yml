@@ -1,0 +1,16 @@
+# simple tempo install
+- name: Main tempo setup
+  hosts: all
+  pre_tasks: 
+    - name: Create data dir      
+      ansible.builtin.file:
+        path: /mnt/store/loki
+        state: directory  
+  roles:
+    - role: grafana.grafana.loki
+      become: true
+      vars:
+        loki_version:  "latest"
+        loki_working_path : /mnt/store/loki
+        loki_http_listen_port: 3100
+        loki_http_listen_address: "{{ real_host }}" #dataprod02

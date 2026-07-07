@@ -1,0 +1,12 @@
+# update mongo configuration file based on the template
+- name: Mongodb configuration play
+  hosts: mongoservers
+  gather_facts: true
+  become: true
+  tasks:
+    - name: Upload configuration file
+      ansible.builtin.template:
+        src: "mongod.conf.j2"
+        dest: "/etc/mongod.conf"
+        mode: "0644"
+      when: "target_env == 'app'"

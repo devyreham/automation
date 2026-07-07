@@ -1,0 +1,25 @@
+# download artifact from Nexus
+- name: Test Nexus repository interaction
+  hosts: all
+  gather_facts: false
+  vars:
+    nexus_user: "{{ lookup('ini', 'mavenUser type=properties file=~/.gradle/gradle.properties', errors='warn')}}"
+    nexus_pwd: "{{ lookup('ini', 'mavenPassword type=properties file=~/.gradle/gradle.properties', errors='warn')}}"
+  tasks:
+    - name: Ensure lxml is present
+      ansible.builtin.pip:
+        name: lxml
+        executable: pip3
+    - name: Ensure setuptools is present
+      ansible.builtin.pip:
+        name: build
+        executable: pip3
+    - name: Ensure twine is present
+      ansible.builtin.pip:
+        name: twine
+        executable: pip3
+    - name: Ensure pypi config file is present
+      ansible.builtin.file:
+        path: "~/.pypirc"
+        mode: "0644"
+        state: file

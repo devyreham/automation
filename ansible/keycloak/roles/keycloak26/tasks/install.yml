@@ -1,0 +1,23 @@
+- name: Keycloak installation
+  block:
+    - name: Create folders
+      become: true
+      ansible.builtin.file:
+        path: /app
+        state: directory
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+        recurse: true
+    - name: Downloading
+      ansible.builtin.get_url:
+        url: "https://github.com/keycloak/keycloak/releases/download/{{ kc_version }}/keycloak-{{ kc_version }}.tar.gz"
+        dest: "/app/"
+        mode: "0644"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+    - name: Unarchive distribution
+      become: true
+      ansible.builtin.unarchive:
+        src: "/app/keycloak-{{ kc_version }}.tar.gz"
+        dest: "/app/"
+        remote_src: true

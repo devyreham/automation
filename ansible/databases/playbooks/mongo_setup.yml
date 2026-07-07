@@ -1,0 +1,31 @@
+# install mongodb and check if it is running
+- name: Mongodb installation play
+  hosts: mongoservers
+  gather_facts: true
+  tasks:
+    - name: Version 4.4 key
+      become: true
+      ansible.builtin.apt_key:
+        url: https://www.mongodb.org/static/pgp/server-4.4.asc
+        state: present
+    - name: Add specified repository into sources list using specified filename
+      become: true
+      ansible.builtin.apt_repository:
+        repo: deb https://repo.mongodb.org/apt/ubuntu focal/mongodb-org/4.4 multiverse
+        state: present
+        filename: mongodb-org-4.4.list
+    - name: Update repository cache
+      become: true
+      ansible.builtin.apt:
+        update_cache: true
+    - name: Install community version
+      become: true
+      ansible.builtin.apt:
+        name: mongodb-org
+        state: present
+    - name: Check that service is enabled
+      become: true
+      ansible.builtin.systemd:
+        name: mongod.service
+        enabled: true
+        state: started

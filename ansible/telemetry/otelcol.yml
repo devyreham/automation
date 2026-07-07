@@ -1,0 +1,5 @@
+- name: Configure Opentelemetry collector
+  hosts: all
+  gather_facts: true
+  roles:
+    - otelcol

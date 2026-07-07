@@ -1,0 +1,6 @@
+token: {{k3s_secret_token}}
+debug: true
+flannel-backend: vxlan
+datastore-endpoint: postgres://{{ k3s_db }}:{{ k3s_db_pwd }}@{{ k3s_db_host }}/{{ k3s_db }}?sslmode=disable
+disable-default-registry-endpoint: true
+system-default-registry: harbor.mydomain.com/docker-repo

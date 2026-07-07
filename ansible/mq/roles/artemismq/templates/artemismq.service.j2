@@ -1,0 +1,17 @@
+[Unit]
+Description=Apache ActiveMQ Artemis
+After=network.target
+
+[Service]
+Type=simple
+User=artemismq
+Group=artemismq
+ExecStart=/var/lib/mqbroker/bin/artemis-service start
+ExecStop=/var/lib/mqbroker/bin/artemis-service stop
+ExecReload=/var/lib/mqbroker/bin/artemis-service restart
+UMask=0007
+RestartSec=10
+Restart=always
+
+[Install]
+WantedBy=multi-user.target

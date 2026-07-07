@@ -1,0 +1,17 @@
+# check or install openJDK 11
+- name: Java11 install
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Instal openjdk11 on ubuntu
+      become: true
+      ansible.builtin.apt:
+        pkg: openjdk-11-jdk-headless
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Install openjdk11 on Centos7
+      become: true
+      ansible.builtin.yum:
+        pkg: java-11-openjdk.x86_64
+        state: present
+      when: "ansible_facts['os_family'] == 'RedHat'"

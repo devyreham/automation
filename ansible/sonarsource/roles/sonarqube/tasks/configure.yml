@@ -1,0 +1,20 @@
+- name: Sonarqube update configuration
+  become: true
+  block:
+    - name: sonar properties
+      ansible.builtin.template:
+        src: "sonar.properties.j2"
+        dest: "/opt/sonarqube-{{ sonar_version }}/conf/sonar.properties"
+        mode: "0644"
+    - name: systemd configuration
+      ansible.builtin.template:
+        src: "sonar.service.j2"
+        dest: "/lib/systemd/system/sonar.service"
+        mode: '0644'
+    - name: Restarting
+      ansible.builtin.systemd:
+        name: "sonar.service"
+        daemon_reload: true
+        state: restarted
+        enabled: true
+        masked: no

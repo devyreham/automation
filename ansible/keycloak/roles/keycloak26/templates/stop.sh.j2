@@ -1,0 +1,8 @@
+#!/bin/bash
+
+PID=./pid.file
+if [ -f "$PID" ]; then
+    kill $(cat ./pid.file) || true
+fi
+
+rm -rf ./data/tmp/kc-gzip-cache/

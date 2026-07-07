@@ -1,0 +1,10 @@
+- name: Install Docker engine
+  hosts: all
+  become: true
+  gather_facts: true
+  vars:
+    docker_users:
+    - ubuntu
+    - restricted
+  roles:
+    - geerlingguy.docker

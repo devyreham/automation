@@ -1,0 +1,37 @@
+#!/bin/bash
+
+if [ $# -ne 2 ]; then
+    echo "Usage: $0 APP_NAME ENV"
+    exit 1
+fi
+
+APP=$1
+ENV=$2
+
+DEPLOY_REP="/home/ubuntu"
+APP_DIR="$DEPLOY_REP/$ENV/$APP"
+ZIP_LOCATION="$DEPLOY_REP/$ENV"
+
+pm2 stop ${APP_DIR}/app.js > /dev/null 2>&1
+
+rm -rf "$APP_DIR"/*
+
+unzip -o "$ZIP_LOCATION/$APP.zip" -d "$APP_DIR/"  > /dev/null 2>&1
+mv "$APP_DIR/build/build" "$APP_DIR/build/build_tmp"
+mv "$APP_DIR/build/ecosystem.config.cjs" "$APP_DIR/build/build_tmp/ecosystem.config.cjs"
+mv "$APP_DIR/build/"* "$APP_DIR/"
+mv "$APP_DIR/build/.env"* "$APP_DIR/build_tmp/"
+rm -rf "$APP_DIR/build/"
+mv "$APP_DIR/build_tmp/" "$APP_DIR/build/"
+
+
+npm --prefix "$APP_DIR"/ install
+
+mkdir -p ${APP_DIR}/logs
+chmod 777 ${APP_DIR}/logs
+
+cd ${APP_DIR}/build
+pm2 start ecosystem.config.cjs --env development --log "${APP_DIR}/logs/pm2.log" > /dev/null 2>&1
+cd ~
+
+rm -rf "$ZIP_LOCATION/$APP.zip"

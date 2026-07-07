@@ -1,0 +1,10 @@
+- name: Server wide otelcol java agent
+  block:
+    - name: Dowloading
+      ansible.builtin.get_url:
+        url: "https://github.com/open-telemetry/opentelemetry-java-instrumentation/releases/download/{{ agent_version }}/opentelemetry-javaagent.jar"
+        dest: "/opt/opentelemetry-javaagent.jar"
+        mode: "0644"
+        owner: "{{ ansible_user }}"
+        group: "{{ ansible_user }}"
+      become: true

@@ -1,0 +1,64 @@
+- name: Lock backend service with limited user
+  hosts: servers
+  vars:
+    tmpfolders:
+      - Notice
+      - Contract
+      - InsuranceProposal
+      - Amendment
+      - DUE
+  tasks:
+    - name: Create user
+      become: true
+      ansible.builtin.group:
+        name: restricted
+        system: true
+        state: present
+    - name: Create user
+      become: true
+      ansible.builtin.user:
+        name: restricted
+        group: restricted
+        append: true
+        groups: ubuntu
+        system: true
+        create_home: false
+    - name: Lock clause folders
+      become: true
+      ansible.builtin.file:
+        path: /app/repo
+        state: directory
+        owner: restricted
+        group: restricted
+        recurse: true
+    - name: Lock clause folders
+      become: true
+      ansible.builtin.file:
+        path: "/tmp/{{ item }}"
+        state: directory
+        owner: restricted
+        group: restricted
+        recurse: true
+      loop: "{{tmpfolders}}"
+    - name: Lock clause folders
+      become: true
+      ansible.builtin.file:
+        path: "/app/texlive"
+        state: directory
+        owner: restricted
+        group: restricted
+        recurse: true
+    - name: create fake home folder
+      become: true
+      ansible.builtin.file:
+        path: /home/restricted
+        state: directory
+        owner: restricted
+        group: restricted
+    - name: create openstack folder
+      become: true
+      ansible.builtin.file:
+        path: /home/restricted/.openstack
+        state: directory
+        owner: restricted
+        group: restricted

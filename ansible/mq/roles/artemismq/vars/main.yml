@@ -1,0 +1,4 @@
+artemismq_version: 2.42.0
+artemismq_home: /opt/
+artemismq_data: /var/lib
+artemismq_broker: mqbroker

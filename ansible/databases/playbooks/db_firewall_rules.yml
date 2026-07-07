@@ -1,0 +1,68 @@
+# Database server firewall rules
+
+- name: Database firewall rules
+  hosts: servers
+  become: true
+  vars:
+    allips:
+      - 110.202.209.193
+      - 110.202.184.114
+      - 110.202.226.252
+      - 110.202.183.124
+      - 110.202.186.32
+      - 110.202.140.228
+      - 110.202.183.230
+    server_ports:
+      - 27017/tcp
+      - 5820/tcp
+      - 5830/tcp
+      - 7200/tcp
+      - 6379/tcp
+      - 3306/tcp
+      - 5432/tcp
+      - 8200/tcp
+      - 9090/tcp
+  tasks:
+    - name: Install firewall on Ubuntu
+      ansible.builtin.apt:
+        pkg: firewalld
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Reset internal zone
+      ansible.builtin.shell:
+        cmd: |
+          for port in $(sudo firewall-cmd --zone=internal --list-ports);do sudo firewall-cmd --zone=internal --remove-port=$port --permanent; done
+          for src in $(sudo firewall-cmd --zone=internal --list-sources);do sudo firewall-cmd --zone=internal --remove-source=$src --permanent; done
+          echo 'Done'
+    - name: Reset firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted
+    - name: Enable essential ports  on internal zone
+      ansible.posix.firewalld:
+        zone: internal
+        port: "{{ item }}"
+        state: enabled
+        permanent: true
+      loop: "{{ server_ports }}"
+    - name: Enable external services on internal zone
+      ansible.posix.firewalld:
+        zone: internal
+        service: "{{ item }}"
+        state: enabled
+        permanent: true
+      loop:
+        - http
+        - https
+        - ssh
+    - name: Allow all hosts to see each other
+      ansible.posix.firewalld:
+        zone: internal
+        source: "{{ item }}/32"
+        state: enabled
+        permanent: true
+      loop: "{{ allips | reject('equalto', ansible_host) }}"
+    - name: Restart firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted

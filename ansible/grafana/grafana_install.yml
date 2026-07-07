@@ -1,0 +1,27 @@
+# simple grafana install
+- name: Main Grafana setup
+  hosts: all
+  become: true
+  roles:
+    - role: grafana.grafana.grafana
+      vars:
+        grafana_security:
+          admin_user: deon
+          admin_password: <>
+        grafana_ini:
+          instance_name: DEV-CLUSTER
+          server:
+            http_addr: "{{ ansible_host }}"
+            http_port: 3000
+            root_url : "https://dev.mydomain.com/grafana/"
+            serve_from_sub_path : true
+          security:
+            admin_user: admin
+            admin_password: <>
+          database:
+            type: mysql
+            host: x.x.x.x:3306
+            name: grafana
+            user: monitoring
+            password: monitoring
+

@@ -1,0 +1,14 @@
+mirrors:
+  docker.io:
+    endpoint:
+      - "https://harbor.mydomain.com/v2/docker-repo"
+    rewrite:
+      "docker.io/(.*)": "/$1"
+  harbor.mydomain.com:
+    endpoint:
+      - "https://harbor.mydomain.com/v2/docker-repo"
+configs:
+  "harbor.mydomain.com":
+    auth:
+      username: {{ k3s_harbor_user }}
+      password: {{ k3s_harbor_pwd }}

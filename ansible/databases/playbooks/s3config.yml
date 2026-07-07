@@ -1,0 +1,12 @@
+- name: Upload S3 configuration
+  hosts: all
+  gather_facts: false
+  tasks:
+    - name: Update region configuration
+      ansible.builtin.copy:
+        src: "aws/config"
+        dest: "/home/{{ ansible_user }}/.aws/config"
+    - name: Update credentials
+      ansible.builtin.copy:
+        src: "aws/credentials"
+        dest: "/home/{{ ansible_user }}/.aws/credentials"

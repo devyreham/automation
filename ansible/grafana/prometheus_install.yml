@@ -1,0 +1,32 @@
+# simple Prometheus install
+- name: Main Prometheus setup
+  hosts: monitoring_servers
+  pre_tasks:
+    - name: Create rootdir
+      become: true
+      ansible.builtin.file:
+        path: /opt/prometheus
+        state: directory
+        owner: prometheus
+        group: prometheus
+    - name: Create binary dir
+      become: true
+      ansible.builtin.file:
+        path: /opt/prometheus/bin
+        state: directory
+        owner: prometheus
+        group: prometheus    
+    - name: Create data dir
+      become: true
+      ansible.builtin.file:
+        path: /mnt/store/prometheus
+        state: directory
+        owner: prometheus
+        group: prometheus
+  roles:
+    - role: prometheus.prometheus.prometheus
+      vars:
+        prometheus_binary_install_dir: /opt/prometheus/bin
+        prometheus_db_dir: /mnt/store/prometheus
+        prometheus_version: "latest"
+        prometheus_web_listen_address: "{{ real_host }}:{{ db_port }}"

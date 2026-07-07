@@ -1,0 +1,49 @@
+# setup system workarounds for clauses. Works only for ubuntu/debian
+- name: Clauses setup playbook
+  hosts: servers
+  gather_facts: false
+  tasks:
+    - name: Copy Helvetica fonts
+      become: true
+      ansible.builtin.copy:
+        src: "fonts/"
+        dest: "/usr/share/fonts/"
+        mode: "0644"
+    - name: Ensure fontconfig is installed
+      become: true
+      ansible.builtin.apt:
+        package: fontconfig
+        state: present
+    - name : Install italic fonts
+      become: true
+      ansible.builtin.apt:
+        package: fonts-dejavu-extra
+        state: present
+    - name: Force reloading fonts
+      ansible.builtin.shell: "sudo fc-cache -fv"
+    - name: Setup lua socket
+      become: true
+      ansible.builtin.apt:
+        package: lua-sec
+        state: present
+    - name: Create lua lib symlink for Luatex
+      become: true
+      ansible.builtin.file:
+        src: "/usr/lib/x86_64-linux-gnu/lua/"
+        dest: "/usr/local/lib/lua"
+        owner: root
+        group: root
+        state: link
+    - name: Create lua source symlink or Luatex
+      become: true
+      ansible.builtin.file:
+        src: "/usr/share/lua/"
+        dest: "/usr/local/share/lua"
+        owner: root
+        group: root
+        state: link
+    - name: Ensure French locale is there
+      become: true
+      community.general.locale_gen:
+        name: fr_FR.UTF-8
+        state: present

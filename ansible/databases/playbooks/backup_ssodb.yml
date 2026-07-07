@@ -1,0 +1,27 @@
+- name: Backup sso databases
+  hosts: servers
+  gather_facts: true
+  tasks:
+    - name: Ensure folder exists
+      ansible.builtin.file:
+        directory: /home/ubuntu/database/sso
+        present: true
+    - name: Backup keycloak ssodev
+      ansible.builtin.shell:
+        cmd: |
+          cd /home/ubuntu/database/sso
+          DT=$(date +"%Y-%m-%d-%H-%M")
+          mysqldump -umydatabase -pmydatabase --no-create-db --skip-add-drop-table --skip-extended-insert --complete-insert --skip-comments ssodev>keycloakdb_$DT.sql
+          mysqldump -umydatabase -pmydatabase --no-create-db --skip-add-drop-table --skip-extended-insert --complete-insert --skip-comments testdev>keycloak26_db_$DT.sql
+          echo "mariadb dump done"
+      when: ansible_hostname == 'datadev1'
+    - name: Backup prod keycloak
+      ansible.builtin.shell:
+        cmd: |
+          cd /home/ubuntu/database/sso
+          DT=$(date +"%Y-%m-%d-%H-%M")
+          PGPASSWORD="mydatabase" /usr/bin/pg_dump -U mydatabase --host 127.0.0.1 ssoprod>keycloak_$DT.sql
+          PGPASSWORD="mydatabase" /usr/bin/pg_dump -U mydatabase --host 127.0.0.1 ssoprod2025>keycloak26_$DT.sql
+          echo "pg dump done"
+          find ./ -name "*.sql" -mtime +14 -exec rm "{}" \\;
+      when: ansible_hostname == 'dataprod02'

@@ -1,0 +1,20 @@
+# check or install openJDK 11
+- name: Java17 install
+  hosts: all
+  gather_facts: true
+  tasks:
+    - name: Install openjdk17 on ubuntu
+      become: true
+      ansible.builtin.apt:
+        pkg: openjdk-17-jdk-headless
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Install openjdk21 on ubuntu
+      become: true
+      ansible.builtin.apt:
+        pkg: openjdk-21-jdk-headless
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Setup
+      become: true
+      ansible.builtin.shell: "update-alternatives --set java /usr/lib/jvm/java-21-openjdk-amd64/bin/java"

@@ -1,0 +1,4 @@
+# release version
+sonar_version: 25.2.0.102705
+# targets a db server
+postgres_server: 149.202.178.238

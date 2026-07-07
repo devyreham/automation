@@ -1,0 +1,38 @@
+- name: Configure and start systemd service
+  become: true
+  block:
+    - name: Systemd configuration
+      ansible.builtin.template:
+        src: "artemismq.service.j2"
+        dest: "/lib/systemd/system/artemismq.service"
+        mode: '0644'
+    - name:  Web console configuration
+      ansible.builtin.template:
+        src: "bootstrap.xml.j2"
+        dest: "/var/lib/{{ artemismq_broker }}/etc/bootstrap.xml"
+        mode: '0644'
+        owner: 'artemismq'
+        group: 'artemismq'
+    - name: Restarting
+      ansible.builtin.systemd:
+        name: "artemismq.service"
+        daemon_reload: true
+        state: restarted
+        enabled: true
+        masked: no
+    - name: Enable web console port
+      ansible.posix.firewalld:
+        zone: internal
+        port: "8161/tcp"
+        state: enabled
+        permanent: true
+    - name: Enable generic queue port
+      ansible.posix.firewalld:
+        zone: internal
+        port: "61616/tcp"
+        state: enabled
+        permanent: true
+    - name: Restart firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted

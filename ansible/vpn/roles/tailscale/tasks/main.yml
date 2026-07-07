@@ -1,0 +1,22 @@
+- name: Tailscale agent installation role
+  block:
+    - name: Verify curl
+      ansible.builtin.apt:
+        name: curl
+        state: present
+      become: true
+    - name: Install gpg key
+      ansible.builtin.shell:
+        cmd: 'curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/{{ ubuntu_version }}.noarmor.gpg | sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null'
+    - name: Install repository
+      ansible.builtin.shell:
+        cmd: 'curl -fsSL https://pkgs.tailscale.com/stable/ubuntu/{{ ubuntu_version }}.tailscale-keyring.list | sudo tee /etc/apt/sources.list.d/tailscale.list'
+    - name: Get tailscale curl
+      ansible.builtin.apt:
+        name: tailscale
+        state: present
+        update_cache: yes
+      become: true
+    - name: start
+      ansible.builtin.shell:
+        cmd: 'sudo tailscale up -ssh --auth-key=tskey-auth-nnnn'

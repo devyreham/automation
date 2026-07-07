@@ -1,0 +1,21 @@
+# create this file /lib/systemd/system/sonar.service
+# current vesion {{ sonar_version }}
+
+[Unit]
+Description=SonarQube service
+After=syslog.target network.target
+
+[Service]
+Type=simple
+User=sonar
+Group=sonar
+ExecStart=/usr/bin/java -Xms32m -Xmx32m -Djava.net.preferIPv4Stack=true -jar /opt/sonarqube-{{ sonar_version }}/lib/sonar-application-{{ sonar_version }}.jar
+ExecStop=/usr/bin/java -Xms32m -Xmx32m -Djava.net.preferIPv4Stack=true -jar /opt/sonarqube-{{ sonar_version }}/lib/sonar-shutdowner-{{ sonar_version }}.jar
+TimeoutStartSec=5
+Restart=always
+SuccessExitStatus=143
+PIDFile=/opt/sonarqube-{{ sonar_version }}/SonarQube.pid
+
+[Install]
+WantedBy=multi-user.target
+

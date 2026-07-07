@@ -1,0 +1,20 @@
+- name: Otel collector as a service
+  block:
+    - name: Dowloading
+      ansible.builtin.get_url:
+        url: "https://github.com/open-telemetry/opentelemetry-collector-releases/releases/\
+          download/v{{ otelcol_version }}/otelcol_{{ otelcol_version }}_linux_amd64.deb"          
+        dest: "/tmp/otelcol_{{ otelcol_version }}_linux_amd64.deb"
+        mode: "0644"
+    - name: Installing
+      block:
+        - ansible.builtin.debug:
+            msg: 'installing Otelcol {{ otelcol_version }}'
+        - ansible.builtin.shell:
+            cmd: |
+              sudo dpkg -i --force-confold /tmp/otelcol_{{ otelcol_version }}_linux_amd64.deb
+              rm /tmp/otelcol_{{ otelcol_version }}_linux_amd64.deb
+          register: output
+        - ansible.builtin.debug:
+            msg: >
+              installation is done: {{ output }}

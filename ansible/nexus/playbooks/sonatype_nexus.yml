@@ -1,0 +1,72 @@
+# install sonatype Nexus3 XRM
+- name: Sonatype Nexus repostory manager 3
+  hosts: all
+  vars:
+    current_version: 3.84.1
+  tasks:
+    - name: Create group
+      become: true
+      ansible.builtin.group:
+        name: nexus
+        system: true
+        state: present
+    - name: Create user
+      become: true
+      ansible.builtin.user:
+        name: "nexus"
+        group: "nexus"
+        state: present
+        create_home: false
+        system: true
+    - name: Create directory structure
+      become: true
+      ansible.builtin.file:
+        path: "/opt"
+        state: directory
+        mode: "0755"
+    - name: Systemd service
+      become: true
+      ansible.builtin.copy:
+        src: "nexus.service"
+        dest: "/etc/systemd/system/nexus.service"
+        mode: "0644"
+    - name: Download nexus3 distribution
+      become: true
+      ansible.builtin.get_url:
+        url: "https://download.sonatype.com/nexus/3/nexus-{{ current_version }}-01-linux-x86_64.tar.gz"
+        dest: "/opt/nexus-{{ current_version }}.tar.gz"
+        mode: "0644"
+    - name: Unarchive distribution
+      become: true
+      ansible.builtin.unarchive:
+        src: "/opt/nexus-{{ current_version }}.tar.gz"
+        dest: "/opt"
+        remote_src: true
+        owner: nexus
+        group: nexus
+    - name: Simplify directory to nexus3
+      become: true
+      ansible.builtin.file:
+        src: "/opt/nexus-{{ current_version }}-01"
+        dest: "/opt/nexus3"
+        owner: nexus
+        group: nexus
+        state: link
+    - name: Activate custom properties
+      become: true
+      ansible.builtin.copy:
+        src: "nexus.properties"
+        dest: "/opt/sonatype-work/nexus3/etc/"
+        owner: nexus
+        group: nexus
+        mode: "0644"
+    - name: Activate database properties
+      become: true
+      ansible.builtin.copy:
+        src: "nexus-store.properties"
+        dest: "/opt/sonatype-work/nexus3/etc/fabric/"
+        owner: nexus
+        group: nexus
+        mode: "0644"
+
+

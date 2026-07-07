@@ -1,0 +1,80 @@
+# harmonize firewall rules. Every server should ping each other at least for ssh and https
+
+- name: Webserver firewall local rules
+  hosts: all
+  become: true
+  vars:
+    allips:
+      - 91.134.209.193
+      - 149.202.184.114
+      - 149.202.191.209
+      - 51.89.226.252
+      - 149.202.183.124
+      - 51.210.186.32
+      - 217.182.140.228
+      - 149.202.183.230
+      - 51.210.185.174
+      - 149.202.164.123
+      - 149.202.178.238
+      - 213.32.76.204
+      - 51.89.228.215
+      - 149.202.179.18
+      - 149.202.183.215
+      - 57.128.36.7
+      - 149.202.174.198
+      - 57.128.123.214
+      - 51.210.158.190
+      - 141.94.167.84
+      - 89.92.46.222
+      - 141.94.166.69      
+    allowed_ports:
+      - 9000/tcp
+      - 9001/tcp
+      - 9002/tcp
+      - 9003/tcp
+      - 8080/tcp
+      - 8161/tcp      
+  tasks:
+    - name: Install firewall on Ubuntu
+      ansible.builtin.apt:
+        pkg: firewalld
+        state: present
+      when: "ansible_facts['os_family'] == 'Debian'"
+    - name: Reset internal zone
+      ansible.builtin.shell:
+        cmd: |
+          for port in $(sudo firewall-cmd --zone=internal --list-ports);do sudo firewall-cmd --zone=internal --remove-port=$port --permanent; done
+          for src in $(sudo firewall-cmd --zone=internal --list-sources);do sudo firewall-cmd --zone=internal --remove-source=$src --permanent; done
+          echo 'Done'
+    - name: Reset firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted
+    - name: Enable essential ports on internal zone
+      ansible.posix.firewalld:
+        zone: internal
+        port: "{{ item }}"
+        state: enabled
+        permanent: true
+      loop: "{{ allowed_ports }}"
+    - name: Enable external services on internal zone
+      ansible.posix.firewalld:
+        zone: internal
+        service: "{{ item }}"
+        state: enabled
+        permanent: true
+      loop:
+        - http
+        - https
+        - ssh
+    - name: Allow all hosts to see each other
+      ansible.posix.firewalld:
+        zone: internal
+        source: "{{ item }}/32"
+        state: enabled
+        permanent: true
+      loop: "{{ allips | reject('equalto', ansible_host) }}"
+    - name: Restart firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted

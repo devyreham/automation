@@ -1,0 +1,12 @@
+- name: Restart DB
+  become: true
+  hosts: servers
+  tasks:
+    - name: Enable and restart db service
+      become: true
+      ansible.builtin.systemd:
+        name: "{{ systemdName }}"
+        state: restarted
+        enabled: true
+        masked: false
+      when: "ENV == envName"

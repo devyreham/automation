@@ -1,0 +1,28 @@
+- name: Add ssh host key to known_hosts
+  hosts: support_servers
+  vars:
+    allips:
+     - x.x.x.x
+     - y.y.y.y
+     - z.z.z.z
+  tasks:
+    - name: Remove old keys
+      become: true
+      ansible.builtin.shell:
+        cmd: "ssh-keygen -R {{ item }} -f /home/jenkins/.ssh/known_hosts"
+      loop: "{{ allips }}"
+    - name: Add new keys
+      become: true
+      ansible.builtin.shell:
+        cmd: "ssh-keyscan -t ecdsa -H {{ item }} >> /home/jenkins/.ssh/known_hosts"
+      loop: "{{ allips }}"
+      register: output
+    - ansible.builtin.debug:
+            msg: >
+              done: {{ output }}
+      become: true
+      ansible.builtin.file:
+        path: /home/jenkins/.ssh/known_hosts
+        owner: jenkins
+        group: jenkins
+        state: file

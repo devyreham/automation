@@ -1,0 +1,36 @@
+- name: Sonar as a service
+  become: true
+  block:
+    - name: Create user
+      ansible.builtin.user:
+        name: "sonar"
+        state: present
+        create_home: false
+        system: true
+    - name: Dowloading
+      ansible.builtin.get_url:
+        url: "https://binaries.sonarsource.com/Distribution/sonarqube/sonarqube-{{ sonar_version }}.zip"
+        dest: "/tmp/sonarqube-{{ sonar_version }}.zip"
+        mode: "0644"
+    - name: Ensure opt directory exists
+      ansible.builtin.file:
+        path: '/opt/'
+        state: directory
+        mode: '0755'
+    - name: Unarchive package
+      ansible.builtin.unarchive:
+        src: "/tmp/sonarqube-{{ sonar_version }}.zip"
+        dest: "/opt/"
+        remote_src: true
+        owner: sonar
+        group: sonar
+    - name: Enable port
+      ansible.posix.firewalld:
+        zone: internal
+        port: "9000/tcp"
+        state: enabled
+        permanent: true
+    - name: Restart firewall
+      ansible.builtin.service:
+        name: firewalld
+        state: restarted

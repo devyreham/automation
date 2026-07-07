@@ -1,0 +1,7 @@
+k3s_secret_token: SomeRandomToken
+k3s_harbor_user: mydomain
+k3s_harbor_pwd: mypassword #this is not the real password
+k3s_server_ip: 51.77.186.81
+k3s_db: clusterdb
+k3s_db_pwd: clusterdb #this is not the real password
+k3s_db_host: x.x.x.x:5432
